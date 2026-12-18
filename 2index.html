@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aşkıma, Biricik Hikâyemize ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#08040a;--wine-dark:#14060a;--wine:#3d0a14;--burgundy:#6b1220;
+  --red:#a01828;--gold:#d4af37;--gold-light:#f2dc9b;--cream:#f3e7d8;--muted:#b9a38f;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Montserrat',system-ui,sans-serif;
+  --script:'Great Vibes',cursive;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{
+  background:
+    radial-gradient(1200px 800px at 70% -10%,#3a0a14 0%,transparent 55%),
+    radial-gradient(900px 700px at 10% 110%,#24060c 0%,transparent 60%),
+    linear-gradient(180deg,#0a0407 0%,#12060a 45%,#08040a 100%);
+  color:var(--cream);font-family:var(--sans);font-weight:300;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(212,175,55,.3);color:#fff;}
+
+#bgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.65) 100%);}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:60;padding:14px 18px;
+  display:flex;align-items:center;gap:14px;pointer-events:none;}
+.progress{flex:1;height:2px;border-radius:2px;background:rgba(212,175,55,.12);overflow:hidden;pointer-events:auto;}
+.progress span{display:block;height:100%;width:0%;
+  background:linear-gradient(90deg,var(--burgundy),var(--gold));
+  box-shadow:0 0 12px rgba(212,175,55,.6);transition:width .7s var(--ease);}
+.music-control{display:flex;align-items:center;gap:10px;pointer-events:auto;
+  background:rgba(20,6,10,.55);border:1px solid rgba(212,175,55,.22);
+  padding:6px 10px;border-radius:999px;backdrop-filter:blur(8px);}
+.music-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(212,175,55,.35);
+  background:radial-gradient(circle at 30% 30%,#5a1018,#20060a);
+  color:var(--gold-light);font-size:15px;cursor:pointer;
+  display:grid;place-items:center;transition:transform .25s var(--ease),box-shadow .25s;}
+.music-btn:hover{transform:scale(1.08);box-shadow:0 0 16px rgba(212,175,55,.45);}
+.music-btn.playing{color:#fff;box-shadow:0 0 18px rgba(212,175,55,.6);}
+#volumeSlider{width:80px;accent-color:var(--gold);cursor:pointer;}
+
+#app{position:fixed;inset:0;z-index:2;}
+.section{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .9s var(--ease),visibility .9s;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(212,175,55,.3) transparent;}
+.section.active{opacity:1;visibility:visible;pointer-events:auto;}
+.section-inner{min-height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:90px 22px 130px;text-align:center;position:relative;}
+
+.section-title{font-family:var(--serif);font-weight:500;
+  font-size:clamp(1.9rem,4.5vw,3.4rem);line-height:1.15;
+  color:var(--gold-light);text-shadow:0 2px 30px rgba(212,175,55,.25);
+  margin:0 0 28px;letter-spacing:.02em;}
+.section-text{font-size:clamp(1rem,1.6vw,1.2rem);color:var(--cream);
+  opacity:.92;max-width:640px;line-height:1.75;margin:0 0 26px;}
+.signature{font-family:var(--script);font-size:clamp(1.8rem,4vw,2.8rem);
+  color:var(--gold-light);line-height:1.3;margin-top:6px;
+  text-shadow:0 2px 22px rgba(212,175,55,.35);}
+.spacer{height:6px;}
+
+.line{opacity:0;will-change:transform,opacity,filter;}
+.section.active .line{animation:lineIn .95s var(--ease) both;}
+@keyframes lineIn{from{opacity:0;transform:translateY(22px);filter:blur(6px);}
+  to{opacity:1;transform:translateY(0);filter:blur(0);}}
+
+.btn{font-family:var(--sans);font-size:.95rem;letter-spacing:.06em;
+  text-transform:uppercase;font-weight:500;padding:16px 34px;
+  border-radius:999px;border:1px solid rgba(212,175,55,.55);
+  color:var(--gold-light);
+  background:linear-gradient(160deg,rgba(107,18,32,.75),rgba(20,6,10,.85));
+  cursor:pointer;position:relative;
+  transition:transform .3s var(--ease),box-shadow .3s,color .3s,border-color .3s;
+  box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);}
+.btn:hover{transform:translateY(-2px);color:#fff;border-color:var(--gold);
+  box-shadow:0 16px 40px rgba(0,0,0,.55),0 0 26px rgba(212,175,55,.35);}
+.btn:active{transform:translateY(0) scale(.98);}
+.btn-primary{background:linear-gradient(160deg,rgba(160,24,40,.85),rgba(61,10,20,.9));}
+.btn-big{padding:20px 44px;font-size:1rem;margin-top:22px;}
+
+.opening-line{font-family:var(--serif);font-size:clamp(1.35rem,3.2vw,2.3rem);
+  line-height:1.5;color:var(--cream);margin:0;font-weight:300;}
+.opening-sub{font-family:var(--script);font-size:clamp(1.5rem,3.4vw,2.6rem);
+  color:var(--gold-light);margin:26px 0 34px;
+  text-shadow:0 2px 26px rgba(212,175,55,.35);}
+
+.lock{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:10px;}
+.lock-icon{font-size:2.4rem;transition:transform .6s var(--ease),opacity .6s;
+  filter:drop-shadow(0 0 14px rgba(212,175,55,.4));}
+.lock-icon.unlocked{transform:scale(1.25) rotate(-8deg);opacity:.9;}
+.password-input{width:170px;padding:14px 16px;text-align:center;
+  font-size:1.5rem;letter-spacing:.5em;
+  background:rgba(20,6,10,.7);border:1px solid rgba(212,175,55,.35);
+  border-radius:14px;color:var(--gold-light);font-family:var(--serif);
+  outline:none;transition:border-color .3s,box-shadow .3s;}
+.password-input::placeholder{color:rgba(212,175,55,.35);letter-spacing:.3em;}
+.password-input:focus{border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(212,175,55,.15),0 0 26px rgba(212,175,55,.35);}
+.password-error{min-height:22px;color:#ff9aa6;font-size:.9rem;opacity:0;transition:opacity .3s;}
+.password-error.show{opacity:1;}
+.shake{animation:shake .5s;}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-9px);}
+  40%{transform:translateX(9px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+
+.welcome-text{max-width:620px;margin-bottom:30px;}
+.welcome-text p{font-size:clamp(1rem,1.5vw,1.18rem);line-height:1.85;
+  color:var(--cream);opacity:.94;margin:0;}
+.floating-hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.floating-hearts span{position:absolute;bottom:-40px;font-size:16px;
+  color:rgba(212,175,55,.55);animation:floatUp linear infinite;}
+@keyframes floatUp{0%{transform:translateY(0) scale(.8);opacity:0;}
+  15%{opacity:.8;}100%{transform:translateY(-110vh) scale(1.2);opacity:0;}}
+
+.envelope-stage{position:relative;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;width:100%;max-width:640px;
+  perspective:1200px;}
+.envelope{position:relative;width:min(340px,82vw);height:min(220px,52vw);
+  background:linear-gradient(160deg,#3a0d16,#1a060c);
+  border:1px solid rgba(212,175,55,.32);border-radius:8px;
+  box-shadow:0 40px 80px rgba(0,0,0,.6),inset 0 0 60px rgba(0,0,0,.55);
+  cursor:pointer;transform-style:preserve-3d;
+  transition:transform .9s var(--ease),opacity .8s;}
+.envelope:hover{transform:translateY(-8px) scale(1.03);}
+.env-back{position:absolute;inset:0;border-radius:8px;
+  background:linear-gradient(160deg,#2a0a10,#12050a);}
+.env-front{position:absolute;inset:0;z-index:2;
+  background:linear-gradient(160deg,#2f0b12,#16060a);
+  clip-path:polygon(0 100%,50% 42%,100% 100%);border-radius:0 0 8px 8px;}
+.env-flap{position:absolute;top:0;left:0;width:100%;height:58%;
+  background:linear-gradient(180deg,#4a1018,#22070c);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top center;transform:rotateX(0deg);
+  transition:transform 1.1s cubic-bezier(.55,-.15,.35,1.5);
+  z-index:5;box-shadow:0 8px 18px rgba(0,0,0,.4);}
+.envelope.open .env-flap{transform:rotateX(-178deg);}
+.env-seal{position:absolute;top:calc(58% - 18px);left:50%;
+  transform:translateX(-50%);width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#c0182c,#5a0812);
+  color:var(--gold-light);font-size:1rem;
+  box-shadow:0 0 18px rgba(192,24,44,.6);z-index:6;
+  transition:transform .5s var(--ease),opacity .5s;}
+.envelope.open .env-seal{transform:translateX(-50%) scale(0) rotate(90deg);opacity:0;}
+.env-label{position:absolute;left:0;right:0;bottom:16px;z-index:4;
+  text-align:center;font-family:var(--script);font-size:1.4rem;
+  color:var(--gold-light);text-shadow:0 2px 12px rgba(0,0,0,.6);
+  transition:opacity .5s;}
+.envelope.open .env-label{opacity:0;}
+.env-letter{position:absolute;inset:8% 8%;z-index:3;opacity:0;
+  transform:translateY(0);transition:opacity .5s,transform .8s var(--ease);}
+.envelope.open .env-letter{opacity:1;transform:translateY(-14px);}
+.env-letter-inner{width:100%;height:100%;background:#f6ecd6;border-radius:4px;opacity:.5;}
+.envelope-hint{margin-top:26px;font-family:var(--serif);font-size:1.1rem;
+  color:var(--muted);font-style:italic;transition:opacity .5s;}
+.envelope-hint.hide{opacity:0;}
+.letter-paper{position:absolute;inset:0;display:flex;
+  align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:scale(.92) translateY(30px);
+  transition:opacity .9s var(--ease),transform 1s var(--ease),visibility .9s;
+  z-index:20;}
+.letter-paper.show{opacity:1;visibility:visible;pointer-events:auto;
+  transform:scale(1) translateY(0);}
+.letter-paper-inner{width:min(640px,92vw);max-height:76vh;overflow-y:auto;
+  background:linear-gradient(180deg,#fbf3e3,#f1e3c8);color:#2a0e12;
+  border-radius:10px;padding:38px 34px 42px;text-align:left;
+  box-shadow:0 40px 90px rgba(0,0,0,.7),inset 0 0 60px rgba(160,120,80,.12);
+  font-family:var(--serif);font-size:1.08rem;line-height:1.85;
+  border:1px solid rgba(212,175,55,.5);}
+.letter-paper-inner p{margin:0 0 16px;}
+.letter-greeting{font-family:var(--script);font-size:1.9rem;color:#5a0812;margin-bottom:18px !important;}
+.letter-sign{font-family:var(--script);font-size:1.7rem;color:#5a0812;margin-top:8px !important;}
+.letter-after{margin-top:26px !important;font-family:var(--script);
+  font-size:1.5rem;color:#8a0f1e;text-align:center;}
+
+.story-block{max-width:640px;}
+.story-block p{font-size:clamp(1rem,1.5vw,1.16rem);line-height:1.85;
+  color:var(--cream);margin:0 0 18px;}
+.story-date{font-family:var(--script);font-size:clamp(2rem,5vw,3rem);
+  color:var(--gold-light);margin-bottom:24px !important;
+  text-shadow:0 2px 26px rgba(212,175,55,.35);}
+
+.photo-single-inner{justify-content:center;padding-top:100px;padding-bottom:140px;}
+.single-frame{position:relative;max-width:100%;max-height:64vh;border-radius:14px;overflow:hidden;
+  box-shadow:0 40px 90px rgba(0,0,0,.75),0 0 0 1px rgba(212,175,55,.35),0 0 60px rgba(160,24,40,.25);
+  background:#1a0a0f;opacity:0;transform:scale(1.08);
+  transition:opacity 1.2s var(--ease),transform 1.6s var(--ease);}
+.photo-single.active .single-frame{opacity:1;transform:scale(1);}
+.single-frame img{display:block;max-width:100%;max-height:64vh;width:auto;height:auto;object-fit:contain;}
+.photo-caption{margin-top:22px;max-width:720px;font-family:var(--serif);
+  font-size:clamp(1.05rem,1.8vw,1.35rem);line-height:1.6;color:var(--cream);
+  white-space:pre-line;text-shadow:0 2px 20px rgba(0,0,0,.6);}
+
+/* 3D CAROUSEL — düzeltilmiş */
+.carousel-section .section-inner{padding:90px 22px 130px;justify-content:center;}
+.carousel-wrap{width:100%;height:min(46vh,440px);
+  display:flex;align-items:center;justify-content:center;
+  perspective:1400px;perspective-origin:50% 50%;overflow:hidden;
+  position:relative;}
+.carousel{position:relative;width:100%;height:100%;
+  transform-style:preserve-3d;
+  transition:transform 1.15s cubic-bezier(.2,.8,.2,1);}
+.carousel-slide{position:absolute;top:50%;left:50%;
+  width:min(400px,68vw);height:min(280px,32vh);
+  display:flex;align-items:center;justify-content:center;
+  transform-origin:50% 50%;
+  transition:opacity .7s var(--ease),filter .7s var(--ease);
+  opacity:0;pointer-events:none;}
+.carousel-slide.active{opacity:1;pointer-events:auto;}
+.carousel-slide.near{opacity:.55;pointer-events:auto;}
+.carousel-slide.far{opacity:.15;pointer-events:none;}
+.carousel-frame{width:100%;height:100%;border-radius:14px;overflow:hidden;
+  background:#1a0a0f;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 0 1px rgba(212,175,55,.35),0 0 50px rgba(160,24,40,.25);}
+.carousel-frame img{display:block;max-width:100%;max-height:100%;object-fit:contain;}
+.carousel-controls{display:flex;align-items:center;gap:18px;margin-top:22px;}
+.carousel-arrow{width:48px;height:48px;border-radius:50%;
+  border:1px solid rgba(212,175,55,.45);
+  background:radial-gradient(circle at 30% 30%,#5a1018,#20060a);
+  color:var(--gold-light);font-size:1.5rem;line-height:1;cursor:pointer;
+  display:grid;place-items:center;font-family:var(--serif);
+  transition:transform .25s var(--ease),box-shadow .25s;}
+.carousel-arrow:hover{transform:scale(1.08);box-shadow:0 0 22px rgba(212,175,55,.5);}
+.carousel-dots{display:flex;gap:9px;}
+.carousel-dots button{width:9px;height:9px;border-radius:50%;border:none;padding:0;
+  cursor:pointer;background:rgba(212,175,55,.25);transition:background .3s,transform .3s;}
+.carousel-dots button.active{background:var(--gold);transform:scale(1.4);
+  box-shadow:0 0 12px rgba(212,175,55,.7);}
+
+.photo-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:40px;min-width:260px;min-height:260px;
+  background:linear-gradient(160deg,#2a0a10,#12050a);
+  border:1px dashed rgba(212,175,55,.4);border-radius:14px;
+  color:var(--muted);font-family:var(--serif);font-size:1.1rem;text-align:center;}
+.photo-placeholder .ph-icon{font-size:2.4rem;opacity:.6;}
+
+.counter{display:flex;gap:clamp(10px,2.4vw,28px);flex-wrap:wrap;
+  justify-content:center;margin:10px 0 28px;}
+.cnt{min-width:clamp(74px,14vw,120px);padding:18px 12px;border-radius:16px;
+  background:rgba(20,6,10,.55);border:1px solid rgba(212,175,55,.22);
+  backdrop-filter:blur(6px);display:flex;flex-direction:column;
+  align-items:center;gap:6px;box-shadow:0 16px 40px rgba(0,0,0,.4);}
+.cnt span{font-family:var(--serif);font-size:clamp(1.7rem,4vw,2.8rem);
+  color:var(--gold-light);line-height:1;text-shadow:0 0 26px rgba(212,175,55,.4);
+  font-variant-numeric:tabular-nums;}
+.cnt small{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+.counter-note{font-family:var(--serif);font-style:italic;
+  font-size:clamp(1rem,1.6vw,1.2rem);color:var(--muted);max-width:600px;line-height:1.7;}
+
+.special-date .section-inner{padding-top:100px;}
+.sky-canvas{width:min(820px,92vw);height:min(360px,42vh);margin:6px 0 18px;
+  border-radius:18px;
+  background:radial-gradient(ellipse at 50% 120%,#1a0810 0%,#070309 70%);
+  box-shadow:inset 0 0 80px rgba(0,0,0,.7),0 0 60px rgba(160,24,40,.18);
+  border:1px solid rgba(212,175,55,.18);}
+.date-big{font-family:var(--script);font-size:clamp(2rem,5vw,3.2rem);
+  color:var(--gold-light);margin:0 0 18px;
+  text-shadow:0 2px 30px rgba(212,175,55,.4);}
+.special-text{max-width:620px;}
+.special-text p{font-size:clamp(1rem,1.5vw,1.16rem);line-height:1.8;
+  color:var(--cream);margin:0 0 14px;}
+.special-date-number{font-family:var(--serif);font-size:1.5rem;
+  color:var(--gold);letter-spacing:.1em;margin:14px 0 !important;}
+
+.birthday-star{font-size:2.6rem;color:var(--gold-light);
+  text-shadow:0 0 30px rgba(212,175,55,.8),0 0 60px rgba(212,175,55,.5);
+  animation:starPulse 3s ease-in-out infinite;margin-bottom:10px;}
+@keyframes starPulse{0%,100%{transform:scale(1);opacity:.9;}
+  50%{transform:scale(1.18);opacity:1;}}
+.birthday-date{font-family:var(--script);font-size:clamp(2rem,5vw,3rem);
+  color:var(--gold-light);margin:0 0 22px;
+  text-shadow:0 2px 30px rgba(212,175,55,.4);}
+.birthday-text{max-width:620px;}
+.birthday-text p{font-size:clamp(1rem,1.5vw,1.16rem);line-height:1.8;margin:0 0 14px;}
+
+.future .section-inner{justify-content:flex-start;padding-top:110px;}
+.future-text{max-width:640px;position:relative;z-index:2;}
+.future-text p{font-size:clamp(1rem,1.5vw,1.18rem);line-height:1.85;margin:0 0 16px;}
+.horizon{position:absolute;left:0;right:0;bottom:0;height:38vh;
+  background:radial-gradient(ellipse at 50% 100%,rgba(212,175,55,.18) 0%,transparent 60%),
+    linear-gradient(180deg,transparent 0%,rgba(10,4,7,.85) 70%);pointer-events:none;}
+
+.heart-wheel{margin-bottom:18px;}
+.wheel-heart{width:clamp(130px,24vw,200px);height:auto;
+  animation:wheelSpin 14s linear infinite;
+  filter:drop-shadow(0 0 30px rgba(192,24,44,.5));}
+@keyframes wheelSpin{from{transform:rotateY(0deg);}to{transform:rotateY(360deg);}}
+.wheel-message{margin-top:26px;min-height:60px;font-family:var(--serif);
+  font-size:clamp(1.15rem,2vw,1.5rem);color:var(--gold-light);max-width:640px;
+  opacity:0;transform:translateY(12px);
+  transition:opacity .6s var(--ease),transform .6s var(--ease);line-height:1.5;}
+.wheel-message.show{opacity:1;transform:translateY(0);}
+
+.touch-heart-wrap{margin:18px 0 10px;}
+.big-heart-btn{background:none;border:none;padding:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;}
+.big-heart{width:clamp(150px,28vw,240px);height:auto;
+  transition:transform .22s var(--ease);
+  filter:drop-shadow(0 0 40px rgba(192,24,44,.55));}
+.big-heart-btn.beat .big-heart{transform:scale(1.16);}
+.touch-message{margin-top:20px;min-height:44px;font-family:var(--script);
+  font-size:clamp(1.6rem,3.4vw,2.4rem);color:var(--gold-light);
+  opacity:0;transform:scale(.9);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+  text-shadow:0 2px 24px rgba(212,175,55,.4);}
+.touch-message.show{opacity:1;transform:scale(1);}
+.heart-particle{position:fixed;pointer-events:none;z-index:50;
+  font-size:16px;color:#e0455c;animation:heartRise 1.5s ease-out forwards;
+  text-shadow:0 0 10px rgba(224,69,92,.8);}
+@keyframes heartRise{0%{transform:translate(0,0) scale(.6);opacity:1;}
+  100%{transform:translate(var(--dx),var(--dy)) scale(1.3);opacity:0;}}
+
+.reasons{list-style:none;counter-reset:r;margin:0 0 26px;
+  max-width:560px;width:100%;text-align:left;}
+.reasons li{counter-increment:r;position:relative;padding:12px 14px 12px 52px;
+  margin-bottom:8px;font-family:var(--serif);
+  font-size:clamp(1.05rem,1.8vw,1.3rem);color:var(--cream);
+  border-radius:12px;background:rgba(20,6,10,.4);
+  border:1px solid rgba(212,175,55,.12);
+  opacity:0;transform:translateX(-24px);
+  transition:opacity .7s var(--ease),transform .7s var(--ease);}
+.reasons li::before{content:counter(r);position:absolute;left:14px;top:50%;
+  transform:translateY(-50%);width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#c0182c,#5a0812);
+  color:var(--gold-light);font-family:var(--sans);font-size:.78rem;font-weight:600;
+  box-shadow:0 0 12px rgba(192,24,44,.5);}
+.reasons li.show{opacity:1;transform:translateX(0);}
+.reasons-final{font-family:var(--serif);font-style:italic;
+  font-size:clamp(1.05rem,1.7vw,1.25rem);color:var(--muted);
+  max-width:560px;line-height:1.7;}
+
+.love-tulip-section .section-inner{padding:0;min-height:100vh;height:100vh;
+  justify-content:stretch;align-items:stretch;}
+#loveFlower{position:relative;width:100%;height:100%;touch-action:none;cursor:grab;}
+#loveFlower canvas{display:block;width:100%;height:100%;}
+.love-tulip-section .quote{position:absolute;left:0;right:0;bottom:110px;
+  text-align:center;
+  font:italic 500 clamp(18px,3.4vw,30px)/1.35 'Cormorant Garamond',Georgia,serif;
+  color:#f4e4ea;opacity:0;transition:opacity 2.5s;pointer-events:none;
+  text-shadow:0 0 18px #000;}
+.love-tulip-section .quote.on{opacity:1;}
+
+.gift-section .section-inner{justify-content:center;}
+.gift-intro{font-family:var(--serif);font-size:clamp(1.2rem,2.4vw,1.7rem);
+  line-height:1.6;color:var(--cream);margin-bottom:36px;}
+.gift-box-wrap{perspective:900px;}
+.gift-box{position:relative;width:clamp(200px,34vw,280px);
+  height:clamp(190px,32vw,260px);cursor:pointer;
+  transform-style:preserve-3d;transition:transform .6s var(--ease);
+  -webkit-tap-highlight-color:transparent;}
+.gift-box:hover{transform:translateY(-6px);}
+.gift-lid{position:absolute;top:0;left:0;width:100%;height:50%;
+  transform-origin:bottom center;
+  transition:transform 1.1s cubic-bezier(.5,-.2,.35,1.5);z-index:3;
+  filter:drop-shadow(0 10px 20px rgba(0,0,0,.6));}
+.gift-lid svg{width:100%;height:100%;display:block;}
+.gift-label{position:absolute;left:0;right:0;top:52%;text-align:center;
+  font-family:var(--script);font-size:clamp(1rem,2vw,1.3rem);
+  color:var(--gold-light);text-shadow:0 2px 14px rgba(0,0,0,.8);white-space:nowrap;}
+.gift-base{position:absolute;bottom:0;left:0;width:100%;height:50%;
+  filter:drop-shadow(0 10px 24px rgba(0,0,0,.6));}
+.gift-base svg{width:100%;height:100%;display:block;}
+.gift-box.open .gift-lid{transform:rotateX(-150deg) translateY(-10px);}
+.gift-box.open .gift-label{opacity:0;transition:opacity .4s;}
+.gift-glow{position:absolute;left:50%;top:50%;width:10px;height:10px;
+  border-radius:50%;transform:translate(-50%,-50%) scale(0);
+  background:radial-gradient(circle,rgba(255,235,180,.95) 0%,rgba(212,175,55,.5) 40%,transparent 70%);
+  filter:blur(4px);transition:transform 1.2s var(--ease),opacity 1.2s;
+  opacity:0;z-index:2;}
+.gift-box.open .gift-glow{transform:translate(-50%,-80%) scale(26);opacity:1;}
+.gift-reveal{margin-top:34px;min-height:80px;max-width:620px;
+  font-family:var(--serif);font-size:clamp(1.15rem,2.1vw,1.6rem);
+  line-height:1.6;color:var(--gold-light);
+  opacity:0;transform:translateY(20px);
+  transition:opacity 1s var(--ease),transform 1s var(--ease);
+  text-shadow:0 2px 26px rgba(212,175,55,.35);}
+.gift-reveal.show{opacity:1;transform:translateY(0);}
+
+.long-letter{width:min(700px,94vw);max-height:66vh;overflow-y:auto;
+  text-align:left;padding:36px 32px 40px;
+  background:linear-gradient(180deg,rgba(251,243,227,.96),rgba(241,227,200,.94));
+  color:#2a0e12;border-radius:12px;border:1px solid rgba(212,175,55,.5);
+  box-shadow:0 40px 90px rgba(0,0,0,.7),inset 0 0 60px rgba(160,120,80,.12);
+  font-family:var(--serif);font-size:1.05rem;line-height:1.85;}
+.long-letter p{margin:0 0 16px;}
+.long-letter .letter-greeting{font-family:var(--script);font-size:1.9rem;
+  color:#5a0812;margin-bottom:18px;}
+.long-letter .letter-sign{font-family:var(--script);font-size:1.7rem;
+  color:#5a0812;margin-top:10px;}
+
+.final-section .section-inner{padding-top:100px;}
+.final-photo-wrap{position:relative;width:min(720px,92vw);
+  border-radius:18px;overflow:hidden;margin-bottom:28px;background:#1a0a0f;
+  box-shadow:0 40px 100px rgba(0,0,0,.8),0 0 0 1px rgba(212,175,55,.4),0 0 80px rgba(212,175,55,.2);}
+.final-photo{display:block;width:100%;height:auto;max-height:56vh;
+  object-fit:contain;opacity:0;transform:scale(1.08);
+  transition:opacity 1.4s var(--ease),transform 2.4s var(--ease);}
+.final-photo-wrap.loaded .final-photo{opacity:1;transform:scale(1);}
+.final-photo-placeholder{display:none;width:100%;height:min(50vh,420px);
+  align-items:center;justify-content:center;
+  background:repeating-linear-gradient(45deg,rgba(212,175,55,.06) 0 12px,transparent 12px 24px),
+    linear-gradient(160deg,#2a0a10,#12050a);
+  color:var(--muted);font-family:var(--serif);font-size:1.15rem;}
+.final-photo-wrap.missing .final-photo{display:none;}
+.final-photo-wrap.missing .final-photo-placeholder{display:flex;}
+.final-text-1{font-family:var(--serif);font-size:clamp(1.05rem,1.7vw,1.25rem);
+  color:var(--muted);line-height:1.7;margin:0 0 16px;}
+.final-text-2{font-family:var(--serif);font-size:clamp(1.3rem,2.6vw,1.9rem);
+  color:var(--cream);line-height:1.4;margin:0 0 6px;}
+.final-text-3{font-family:var(--script);font-size:clamp(2rem,5vw,3.2rem);
+  color:var(--gold-light);margin:18px 0 4px;
+  text-shadow:0 2px 30px rgba(212,175,55,.45);}
+
+.site-nav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  z-index:60;display:flex;gap:14px;padding:8px 12px;border-radius:999px;
+  background:rgba(20,6,10,.55);border:1px solid rgba(212,175,55,.22);
+  backdrop-filter:blur(10px);box-shadow:0 12px 40px rgba(0,0,0,.5);}
+.nav-btn{width:46px;height:46px;border-radius:50%;
+  border:1px solid rgba(212,175,55,.35);
+  background:radial-gradient(circle at 30% 30%,#5a1018,#20060a);
+  color:var(--gold-light);font-size:1.6rem;line-height:1;cursor:pointer;
+  display:grid;place-items:center;
+  transition:transform .25s var(--ease),box-shadow .25s,opacity .25s;
+  font-family:var(--serif);padding-bottom:4px;}
+.nav-btn:hover{transform:scale(1.08);box-shadow:0 0 20px rgba(212,175,55,.5);}
+.nav-btn:disabled{opacity:.28;cursor:not-allowed;transform:none;box-shadow:none;}
+
+@media (max-width:720px){
+  .section-inner{padding:80px 16px 120px;}
+  .site-nav{bottom:14px;}
+  .nav-btn{width:42px;height:42px;font-size:1.4rem;}
+  .topbar{padding:10px 12px;}
+  #volumeSlider{width:56px;}
+  .letter-paper-inner{padding:26px 20px 30px;font-size:1rem;}
+  .long-letter{padding:26px 20px 30px;font-size:.98rem;}
+  .single-frame img{max-height:52vh;}
+  .final-text-2{font-size:1.25rem;}
+  .love-tulip-section .quote{bottom:90px;}
+  .carousel-wrap{height:min(42vh,360px);}
+  .carousel-slide{width:min(260px,70vw);height:min(170px,24vh);}
+  .carousel-arrow{width:42px;height:42px;font-size:1.3rem;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div class="vignette"></div>
+
+<header class="topbar">
+  <div class="progress"><span id="progressBar"></span></div>
+  <div class="music-control">
+   <button id="musicToggle" class="music-btn playing" aria-label="Müzik aç/kapat"><span id="musicIcon">♪</span></button>
+    <input id="volumeSlider" type="range" min="0" max="100" value="55" aria-label="Ses">
+  </div>
+</header>
+
+<main id="app">
+
+<!-- 0 Açılış -->
+<section class="section active" data-idx="0">
+  <div class="section-inner">
+    <p class="line opening-line">Bazı hikâyeler vardır...</p>
+    <p class="line opening-line">Anlatmaya kelimeler yetmez.</p>
+    <p class="line opening-line">Ama ben yine de sana anlatmak istedim.</p>
+    <p class="line opening-sub">Bu hikâye, benim en güzel tesadüfüme...</p>
+    <button class="btn btn-primary line" id="startBtn">Hikâyemize başla ❤️</button>
+  </div>
+</section>
+
+<!-- 1 Şifre -->
+<section class="section" data-idx="1">
+  <div class="section-inner">
+    <h2 class="line section-title">Bu küçük dünyanın kapısı sana özel.</h2>
+    <p class="line section-text">Bizim hikâyemizin başladığı günü hatırlıyor musun?</p>
+    <div class="lock line">
+      <div class="lock-icon" id="lockIcon">🔒</div>
+      <input id="passwordInput" class="password-input" type="tel" inputmode="numeric" maxlength="4" placeholder="••••">
+      <button class="btn btn-primary" id="passwordBtn">Kapıyı aç</button>
+      <p class="password-error" id="passwordError"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 Karşılama -->
+<section class="section" data-idx="2">
+  <div class="section-inner">
+    <div class="floating-hearts" id="floatingHearts"></div>
+    <h2 class="line section-title">Hoş geldin benim güzel gözlüm.</h2>
+    <div class="welcome-text">
+      <p class="line">Burası bizim küçük dünyamız.</p>
+      <p class="line">Her sayfasında senden bir parça, her köşesinde bizden bir anı var.</p>
+      <p class="line spacer"></p>
+      <p class="line">Belki burada sana anlatacağım şeylerin hepsini zaten biliyorsun.</p>
+      <p class="line">Ama yine de bir kez daha söylemek istedim.</p>
+      <p class="line spacer"></p>
+      <p class="line signature">İyi ki varsın Aşkımmmmm.</p>
+    </div>
+    <button class="btn btn-primary line" id="welcomeNext">Beni bekleyenlere bak ❤️</button>
+  </div>
+</section>
+
+<!-- 3 Zarf -->
+<section class="section" data-idx="3">
+  <div class="section-inner">
+    <div class="envelope-stage">
+      <div class="envelope" id="envelope" role="button" tabindex="0">
+        <div class="env-back"></div>
+        <div class="env-letter"><div class="env-letter-inner"></div></div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="env-seal">❤</div>
+        <div class="env-label">Hayatımaaa özel...</div>
+      </div>
+      <p class="envelope-hint" id="envelopeHint">Zarfın üzerine dokun...</p>
+      <article class="letter-paper" id="letterPaper">
+        <div class="letter-paper-inner">
+          <p class="letter-greeting">Benim miniğime...</p>
+          <p>Bazen sana olan sevgimi anlatmaya kelimeler yetmiyor. Ne kadar yazsam da, ne kadar anlatsam da içimdeki hislerin tamamını sana aktaramayacağımı biliyorum.</p>
+          <p>Sen benim hayatıma giren sıradan biri değilsin. Gülüşünle günümü güzelleştiren, varlığıyla kendimi daha iyi hissettiren, en güzel hayallerimin içinde yer alan insansın.</p>
+          <p>Birlikte geçirdiğimiz her anın, çekildiğimiz her fotoğrafın, ettiğimiz her sohbetin benim için ayrı bir yeri var. Bazen küçücük bir an bile günlerce yüzümde tebessüm bırakabiliyor.</p>
+          <p>Seninle daha çok fotoğrafımız olsun istiyorum. Daha çok gezelim, gülelim, birbirimize anlatacak binlerce anımız olsun istiyorum.</p>
+          <p>Belki her şey her zaman kusursuz olmayacak. Ama ben bütün güzel günlerde de zor günlerde de seninle aynı hikâyenin içinde olmak istiyorum.</p>
+          <p>İyi ki hayatıma girdin.<br>İyi ki benim miniğimsin.</p>
+          <p class="letter-sign">Seni çok seviyorum.</p>
+          <p class="letter-after">Bu daha başlangıç...</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Başlangıç -->
+<section class="section" data-idx="4">
+  <div class="section-inner">
+    <h2 class="line section-title">Her şey bir gün başladı...</h2>
+    <div class="story-block">
+      <p class="line story-date">14 Mart 2022...</p>
+      <p class="line">O gün belki de ileride birbirimizin hayatında bu kadar özel bir yere sahip olacağımızı bilmiyorduk.</p>
+      <p class="line">Zaman geçti, günler değişti, birçok şey yaşadık.</p>
+      <p class="line">Ve bir şekilde hikâyemiz büyümeye devam etti.</p>
+      <p class="line">Bugün dönüp baktığımda, en sevdiğim hikâyenin bizim hikâyemiz olduğunu biliyorum.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Foto 1 -->
+<section class="section photo-single" data-idx="5">
+  <div class="section-inner photo-single-inner">
+    <div class="single-frame">
+      <img src="photos/1.jpg" data-src="photos/1.jpg" alt="İlk fotoğrafımız">
+    </div>
+    <p class="line photo-caption">Birlikte çekildiğimiz ilk fotoğraf...
+
+Belki sadece bir fotoğraf ama benim için kocaman bir anı.</p>
+  </div>
+</section>
+
+<!-- 6 Foto 2 -->
+<section class="section photo-single" data-idx="6">
+  <div class="section-inner photo-single-inner">
+    <div class="single-frame">
+      <img src="photos/2.jpg" data-src="photos/2.jpg" alt="Güzeller güzelim">
+    </div>
+    <p class="line photo-caption">Güzeller güzelim, kurban olduğum.</p>
+  </div>
+</section>
+
+<!-- 7 Foto 3-8 3D CAROUSEL -->
+<section class="section carousel-section" data-idx="7">
+  <div class="section-inner">
+    <div class="carousel-wrap">
+      <div class="carousel" id="carousel"></div>
+    </div>
+    <div class="carousel-controls">
+      <button class="carousel-arrow" id="carouselPrev" aria-label="Önceki fotoğraf">‹</button>
+      <div class="carousel-dots" id="carouselDots"></div>
+      <button class="carousel-arrow" id="carouselNext" aria-label="Sonraki fotoğraf">›</button>
+    </div>
+    <p class="line photo-caption">Senle her anımız güzel ama bu günümüz ayrı güzel.</p>
+  </div>
+</section>
+
+<!-- 8 Foto 9 -->
+<section class="section photo-single" data-idx="8">
+  <div class="section-inner photo-single-inner">
+    <div class="single-frame">
+      <img src="photos/9.jpg" data-src="photos/9.jpg" alt="AĞAM">
+    </div>
+    <p class="line photo-caption">AĞAM.</p>
+  </div>
+</section>
+
+<!-- 9 Foto 10 -->
+<section class="section photo-single" data-idx="9">
+  <div class="section-inner photo-single-inner">
+    <div class="single-frame">
+      <img src="photos/10.jpg" data-src="photos/10.jpg" alt="Kameralara yakalandık">
+    </div>
+    <p class="line photo-caption">Kameralara yakalandık.</p>
+  </div>
+</section>
+
+<!-- 10 Foto 11 -->
+<section class="section photo-single" data-idx="10">
+  <div class="section-inner photo-single-inner">
+    <div class="single-frame">
+      <img src="photos/11.jpg" data-src="photos/11.jpg" alt="Güzel gözlüm">
+    </div>
+    <p class="line photo-caption">Güzel gözlüm.</p>
+  </div>
+</section>
+
+<!-- 11 Foto 12 -->
+<section class="section photo-single" data-idx="11">
+  <div class="section-inner photo-single-inner">
+    <div class="single-frame">
+      <img src="photos/12.jpg" data-src="photos/12.jpg" alt="Aşığımm sana">
+    </div>
+    <p class="line photo-caption">Aşığımm sana.</p>
+  </div>
+</section>
+
+<!-- 12 Foto 13 -->
+<section class="section photo-single" data-idx="12">
+  <div class="section-inner photo-single-inner">
+    <div class="single-frame">
+      <img src="photos/13.jpg" data-src="photos/13.jpg" alt="Yanından ayrılmak istemiyorum">
+    </div>
+    <p class="line photo-caption">Yanından ayrılmak istemiyorum.</p>
+  </div>
+</section>
+
+<!-- 13 Sayaç -->
+<section class="section" data-idx="13">
+  <div class="section-inner">
+    <h2 class="line section-title">Birlikte geçen zaman...</h2>
+    <div class="counter line">
+      <div class="cnt"><span id="cntYears">0</span><small>Yıl</small></div>
+      <div class="cnt"><span id="cntDays">0</span><small>Gün</small></div>
+      <div class="cnt"><span id="cntHours">0</span><small>Saat</small></div>
+      <div class="cnt"><span id="cntMinutes">0</span><small>Dakika</small></div>
+      <div class="cnt"><span id="cntSeconds">0</span><small>Saniye</small></div>
+    </div>
+    <p class="line counter-note">Takvimde geçen zamanın ötesinde, benim için her anın ayrı bir değeri var.</p>
+  </div>
+</section>
+
+<!-- 14 Özel Tarih -->
+<section class="section special-date" data-idx="14">
+  <div class="section-inner">
+    <h2 class="line section-title">İki Şehir, Tek Gökyüzü</h2>
+    <canvas id="skyCanvas" class="sky-canvas"></canvas>
+    <div class="date-big line">24 Haziran 2025</div>
+    <div class="special-text">
+      <p class="line">Aynı yerde değildik, aynı gökyüzüne bakmıyorduk belki...</p>
+      <p class="line">Ama o gün kalplerimiz aynı hikâyeye başladı.</p>
+      <p class="line">Aramızda şehirler vardı belki ama artık birbirimize ait bir hikâyemiz vardı.</p>
+      <p class="line special-date-number">24.06.2025</p>
+      <p class="line signature">İyi ki o gün bizim günümüz olmuş.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Doğum Günü -->
+<section class="section birthday" data-idx="15">
+  <div class="section-inner">
+    <div class="birthday-star line">✦</div>
+    <h2 class="line section-title">İyi ki doğmuşsun benim güzel gözlüm.</h2>
+    <div class="birthday-date line">19.08.2006</div>
+    <div class="birthday-text">
+      <p class="line">Senin doğduğun gün, ileride birinin hayatında bu kadar özel bir yere sahip olacağını bilmiyordun belki.</p>
+      <p class="line">İyi ki doğmuşsun.</p>
+      <p class="line">İyi ki büyümüşsün.</p>
+      <p class="line">İyi ki yollarımız bir şekilde kesişmiş.</p>
+      <p class="line spacer"></p>
+      <p class="line">Dünyaya geldiğin gün benim hayatımda henüz yoktun ama bugün iyi ki varsın diyebiliyorum.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Gelecek -->
+<section class="section future" data-idx="16">
+  <div class="section-inner">
+    <h2 class="line section-title">Daha yaşayacağımız çok şey var...</h2>
+    <div class="future-text">
+      <p class="line">Daha birlikte göreceğimiz şehirler var.</p>
+      <p class="line">Daha çekilecek yüzlerce fotoğrafımız var.</p>
+      <p class="line">Birlikte güleceğimiz, gezeceğimiz, hatırladıkça tebessüm edeceğimiz günler var.</p>
+      <p class="line spacer"></p>
+      <p class="line">Ben sadece geçmişteki anılarımızı değil, henüz yaşamadığımız güzel günleri de seviyorum.</p>
+      <p class="line signature">Çünkü hayallerimin içinde sen varsın.</p>
+    </div>
+    <div class="horizon"></div>
+  </div>
+</section>
+
+<!-- 17 Kalp Çarkı -->
+<section class="section" data-idx="17">
+  <div class="section-inner">
+    <div class="heart-wheel line">
+      <svg viewBox="0 0 100 90" class="wheel-heart">
+        <defs><radialGradient id="wg" cx="35%" cy="30%" r="80%">
+          <stop offset="0%" stop-color="#ff8a98"/>
+          <stop offset="45%" stop-color="#c0182c"/>
+          <stop offset="100%" stop-color="#4a0812"/>
+        </radialGradient></defs>
+        <path d="M50 88 C 20 65 2 45 2 27 C 2 13 13 3 26 3 C 36 3 45 9 50 18 C 55 9 64 3 74 3 C 87 3 98 13 98 27 C 98 45 80 65 50 88 Z" fill="url(#wg)"/>
+      </svg>
+    </div>
+    <p class="line section-text">Kalbimden bir mesaj seçmek ister misin?</p>
+    <button class="btn btn-primary line" id="wheelBtn">Kalbimden bir mesaj seç.</button>
+    <p class="wheel-message" id="wheelMessage"></p>
+  </div>
+</section>
+
+<!-- 18 Kalbe Dokun -->
+<section class="section" data-idx="18">
+  <div class="section-inner">
+    <p class="line section-text">Bir kez dokun bakalım...</p>
+    <div class="touch-heart-wrap line">
+      <button class="big-heart-btn" id="bigHeartBtn" aria-label="Kalbe dokun">
+        <svg viewBox="0 0 100 90" class="big-heart">
+          <defs>
+            <radialGradient id="hg" cx="35%" cy="28%" r="80%">
+              <stop offset="0%" stop-color="#ff97a4"/>
+              <stop offset="45%" stop-color="#c0182c"/>
+              <stop offset="100%" stop-color="#3a0610"/>
+            </radialGradient>
+          </defs>
+          <path d="M50 88 C 20 65 2 45 2 27 C 2 13 13 3 26 3 C 36 3 45 9 50 18 C 55 9 64 3 74 3 C 87 3 98 13 98 27 C 98 45 80 65 50 88 Z" fill="url(#hg)"/>
+          <ellipse cx="33" cy="24" rx="11" ry="7" fill="rgba(255,255,255,.35)" transform="rotate(-25 33 24)"/>
+        </svg>
+      </button>
+    </div>
+    <p class="touch-message" id="touchMessage"></p>
+  </div>
+</section>
+
+<!-- 19 Nedenler -->
+<section class="section" data-idx="19">
+  <div class="section-inner">
+    <h2 class="line section-title">Seni neden bu kadar çok seviyorum?</h2>
+    <ol class="reasons" id="reasonsList">
+      <li>Gülüşün.</li>
+      <li>Güzel gözlerin.</li>
+      <li>Bana bakışın.</li>
+      <li>Sesini duymak.</li>
+      <li>Yanımda olman.</li>
+      <li>Beni güldürmen.</li>
+      <li>En küçük şeyleri bile güzelleştirmen.</li>
+      <li>Seninle geçirdiğim zaman.</li>
+      <li>Bana kendimi özel hissettirmem.</li>
+      <li>Sadece sen olduğun için.</li>
+    </ol>
+    <p class="line reasons-final">Bunlar sadece on tanesi. Seni sevmek için nedenlerim hiçbir zaman bitmez.</p>
+  </div>
+</section>
+
+<!-- 20 Language of Love -->
+<section class="section love-tulip-section" data-idx="20">
+  <div class="section-inner">
+    <div id="loveFlower">
+      <div class="quote" id="q">Love has no language,<br>yet every language knows how to express it.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 21 Hediye -->
+<section class="section gift-section" data-idx="21">
+  <div class="section-inner">
+    <p class="line gift-intro">Bir dakika...<br>Sana henüz göstermediğim bir şey var.</p>
+    <div class="gift-box-wrap line">
+      <div class="gift-box" id="giftBox" role="button" tabindex="0">
+        <div class="gift-lid">
+          <svg viewBox="0 0 100 50" preserveAspectRatio="none">
+            <path d="M0 50 C 0 22 18 4 36 4 C 44 4 49 9 50 15 C 51 9 56 4 64 4 C 82 4 100 22 100 50 Z" fill="#c0182c"/>
+            <path d="M0 50 C 0 22 18 4 36 4 C 44 4 49 9 50 15 C 51 9 56 4 64 4 C 82 4 100 22 100 50 Z" fill="none" stroke="rgba(212,175,55,.6)" stroke-width="1"/>
+          </svg>
+          <span class="gift-label">Yalnızca Yavrum için.</span>
+        </div>
+        <div class="gift-base">
+          <svg viewBox="0 0 100 55" preserveAspectRatio="none">
+            <path d="M0 0 C 0 26 18 44 50 44 C 82 44 100 26 100 0 Z" fill="#8a0f1e"/>
+            <path d="M0 0 C 0 26 18 44 50 44 C 82 44 100 26 100 0 Z" fill="none" stroke="rgba(212,175,55,.45)" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="gift-glow"></div>
+      </div>
+    </div>
+    <p class="gift-reveal" id="giftReveal"></p>
+  </div>
+</section>
+
+<!-- 22 Uzun Mektup -->
+<section class="section" data-idx="22">
+  <div class="section-inner">
+    <h2 class="line section-title">Son bir şey söylemek istiyorum...</h2>
+    <article class="long-letter line">
+      <p class="letter-greeting">Benim güzel gözlüm...</p>
+      <p>Bu siteyi hazırlarken aslında sana ne kadar çok şey söylemek istediğimi bir kez daha anladım.</p>
+      <p>Bazen seni ne kadar sevdiğimi anlatmak istiyorum ama kelimeler yetmiyor. Bazen sadece yanında olmak, sana sarılmak ve hiçbir şey söylemeden o anın içinde kalmak istiyorum.</p>
+      <p>Seninle geçirdiğim her an benim için değerli. Birlikte güldüğümüz zamanlar, konuştuğumuz geceler, çekildiğimiz fotoğraflar ve belki de başkalarına çok sıradan gelecek küçücük anlarımız...</p>
+      <p>Hepsi benim için ayrı ayrı güzel.</p>
+      <p>Ben seninle sadece güzel günleri değil, hayatın getireceği bütün günleri paylaşmak istiyorum.</p>
+      <p>Daha çok anımız olsun.<br>Daha çok fotoğrafımız olsun.<br>Daha çok gezelim.<br>Daha çok gülelim.<br>Bir gün dönüp baktığımızda anlatacak kocaman bir hikâyemiz olsun.</p>
+      <p>Bazen sana kızsam da, bazen anlaşamazsak da, bazen birbirimizi anlamakta zorlansak da benim içimdeki yerin çok özel.</p>
+      <p>Sen benim miniğim, güzel gözlüm, en sevdiğim insansın.</p>
+      <p>İyi ki yollarımız kesişmiş.<br>İyi ki 24 Haziran bizim günümüz olmuş.<br>İyi ki sen...</p>
+      <p class="letter-sign">Seni çok seviyorum Aşkımmmm.</p>
+    </article>
+  </div>
+</section>
+
+<!-- 23 Final -->
+<section class="section final-section" data-idx="23">
+  <div class="section-inner">
+    <div class="final-photo-wrap line" id="finalPhotoWrap">
+      <img id="finalPhoto" src="photos/16.jpg" alt="Biz" class="final-photo">
+      <div class="final-photo-placeholder">Fotoğraf bekleniyor...</div>
+    </div>
+    <p class="line final-text-1">Bunca sayfanın sonunda sana söylemek istediğim tek şey...</p>
+    <p class="line final-text-2">İyi ki benim miniğimsin.</p>
+    <p class="line final-text-2">İyi ki hayatımdasın.</p>
+    <p class="line final-text-2">İyi ki bizim hikâyemiz var.</p>
+    <p class="line final-text-3">Seni çok seviyorum.</p>
+    <button class="btn btn-primary btn-big line" id="restartBtn">Hikâyemizi yeniden yaşa ❤️</button>
+  </div>
+</section>
+
+</main>
+
+<nav class="site-nav">
+  <button class="nav-btn" id="prevBtn" aria-label="Önceki">‹</button>
+  <button class="nav-btn" id="nextBtn" aria-label="Sonraki">›</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- ============ LANGUAGE OF LOVE ============ -->
+<script>
+(function(){
+const CONFIG={AUTO_START:false,TOTAL:22186,FLOATERS:520,FEATURED:'Turkish',FEATURED_SHARE:0.07,DURATION:24};
+const LANGS=`English|I Love You
+Hindi|मैं तुमसे प्यार करता हूँ
+Bengali|আমি তোমাকে ভালোবাসি
+French|Je t'aime
+Spanish|Te amo
+Portuguese|Eu te amo
+Russian|Я тебя люблю
+Italian|Ti amo
+German|Ich liebe dich
+Japanese|愛してる
+Korean|사랑해
+Chinese (Simplified)|我爱你
+Arabic|أحبك
+Turkish|Seni seviyorum
+Tamil|நான் உன்னை காதலிக்கிறேன்
+Telugu|నేను నిన్ను ప్రేమిస్తున్నాను
+Greek|Σ' αγαπώ
+Dutch|Ik hou van jou
+Indonesian|Aku cinta kamu
+Chinese (Traditional)|我愛你
+Marathi|मी तुझ्यावर प्रेम करतो
+Nepali|म तिमीलाई माया गर्छु
+Thai|ฉันรักเธอ
+Gujarati|હું તને પ્રેમ કરું છું
+Kannada|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ
+Malayalam|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു
+Punjabi|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ
+Odia|ମୁଁ ତୁମକୁ ଭଲ ପାଏ
+Urdu|میں تم سے محبت کرتا ہوں
+Persian|دوستت دارم
+Hebrew|אני אוהב אותך
+Sinhala|මම ඔයාට ආදරෙයි
+Khmer|ខ្ញុំស្រលាញ់អ្នក
+Armenian|Ես քեզ սիրում եմ
+Georgian|მიყვარხარ
+Amharic|እወድሃለሁ
+Ukrainian|Я тебе кохаю
+Kazakh|Мен сені сүйемін
+Mongolian|Би чамд хайртай
+Vietnamese|Anh yêu em
+Filipino|Mahal kita
+Malay|Saya cintakan awak
+Swahili|Nakupenda
+Zulu|Ngiyakuthanda
+Polish|Kocham cię
+Czech|Miluji tě
+Hungarian|Szeretlek
+Romanian|Te iubesc
+Swedish|Jag älskar dig
+Norwegian|Jeg elsker deg
+Danish|Jeg elsker dig
+Finnish|Minä rakastan sinua
+Icelandic|Ég elska þig
+Irish|Tá grá agam duit
+Welsh|Rwy'n dy garu di
+Catalan|T'estimo
+Hawaiian|Aloha au iā ʻoe
+Māori|Kei te aroha au ki a koe
+Esperanto|Mi amas vin
+Sanskrit|अहं त्वयि स्निह्यामि
+Assamese|মই তোমাক ভাল পাওঁ
+Korean (formal)|사랑합니다
+Lao|ຂ້ອຍຮັກເຈົ້າ
+Burmese|ချစ်တယ်
+Pashto|زه تا سره مینه لرم
+Yiddish|איך האב דיך ליב
+Afrikaans|Ek het jou lief
+Albanian|Të dua
+Basque|Maite zaitut
+Belarusian|Я цябе кахаю
+Bosnian|Volim te
+Bulgarian|Обичам те
+Croatian|Volim te
+Serbian|Волим те
+Macedonian|Те сакам
+Slovak|Ľúbim ťa
+Slovenian|Ljubim te
+Estonian|Ma armastan sind
+Latvian|Es tevi mīlu
+Lithuanian|Aš tave myliu
+Galician|Quérote
+Luxembourgish|Ech hunn dech gär
+Maltese|Inħobbok
+Scottish Gaelic|Tha gaol agam ort
+Breton|Da garout a ran
+Occitan|T'aimi
+Corsican|Ti tengu caru
+West Frisian|Ik hâld fan dy
+Igbo|A hụrụ m gị n'anya
+Yoruba|Mo nífẹ̀ẹ́ rẹ
+Hausa|Ina son ka
+Somali|Waan ku jeclahay
+Malagasy|Tiako ianao
+Kinyarwanda|Ndagukunda
+Shona|Ndinokuda
+Chichewa|Ndimakukonda
+Lingala|Nalingi yo
+Wolof|Dama la bëgg
+Xhosa|Ndiyakuthanda
+Kyrgyz|Мен сени сүйөм
+Turkmen|Men seni söýýärin
+Tatar|Мин сине яратам
+Tajik|Ман туро дӯст медорам
+Kurdish (Kurmanji)|Ez te hez dikim
+Azerbaijani|Mən səni sevirəm
+Uzbek|Men seni sevaman
+Sundanese|Abdi bogoh ka anjeun
+Javanese|Aku tresna marang kowe
+Cebuano|Gihigugma tika
+Samoan|Ou te alofa ia te oe
+Tongan|Oku ou 'ofa atu
+Fijian|Au domoni iko
+Haitian Creole|Mwen renmen ou
+Quechua|Munakuyki
+Guarani|Rohayhu
+Sesotho|Ke a o rata
+Tigrinya|ኣፍቅረካ`.split('\n').map(l=>l.split('|'));
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=mulberry32(20261216);
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return l<1e-7?[1,0,0]:[a[0]/l,a[1]/l,a[2]/l]};
+const neg=a=>[-a[0],-a[1],-a[2]],ortho=(t,n)=>norm(sub(t,n.map(v=>v*dot(t,n))));
+const STEM_TOP=3.25;
+const SP=[[0,0,0],[0,0,0],[.12,.8,.06],[-.06,1.7,-.05],[.06,2.6,.03],[0,STEM_TOP,0],[0,STEM_TOP,0]];
+function stemPt(u){const f=u*4,i=Math.min(Math.floor(f),3),k=f-i,p0=SP[i],p1=SP[i+1],p2=SP[i+2],p3=SP[i+3];
+  return[0,1,2].map(c=>.5*((2*p1[c])+(-p0[c]+p2[c])*k+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*k*k+(-p0[c]+3*p1[c]-3*p2[c]+p3[c])*k*k*k))}
+const stemTan=u=>norm(sub(stemPt(Math.min(u+.01,1)),stemPt(Math.max(u-.01,0))));
+const mix3=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+
+function makeProfile(L,r0,tilt){const M=48,rho=[],y=[],tl=[];let r=r0,yy=0;for(let i=0;i<=M;i++){const a=tilt(i/M);rho.push(r);y.push(yy);tl.push(a);r+=Math.sin(a)*L/M;yy+=Math.cos(a)*L/M}return{rho,y,tl,M}}
+function prof(p,t){const f=Math.min(Math.max(t,0),1)*p.M,i=Math.min(Math.floor(f),p.M-1),k=f-i;return[p.rho[i]*(1-k)+p.rho[i+1]*k,p.y[i]*(1-k)+p.y[i+1]*k,p.tl[i]*(1-k)+p.tl[i+1]*k]}
+const hwf=t=>(.12+.88*Math.sqrt(t))*Math.pow(Math.max(1-t*t*t,0),.6);
+function makePetal(alpha,L,r0,W,c0,c1,delay){return{alpha,W,delay,seed:rnd()*10,
+  A:makeProfile(L,r0,t=>c0-c1*t),B:makeProfile(L,r0,t=>.25+.95*Math.pow(t,1.3))}}
+function petalPt(P,t,w,o){const pr=prof(o?P.B:P.A,t),hw=P.W*hwf(t),s=w*hw,wrap=o?.42:1,rc=Math.max(pr[0],.22),phi=P.alpha+wrap*s/rc;
+  const rr=pr[0]-(o?.45:.12)*w*w*hw*t+(o?.03:.008)*Math.sin(t*11+P.seed+w*3),fl=(1-wrap)*s;
+  return{p:[rr*Math.cos(phi)-fl*Math.sin(P.alpha),pr[1]+STEM_TOP+(o?.35*w*w*hw*t*t:0),rr*Math.sin(phi)+fl*Math.cos(P.alpha)],tilt:pr[2]}}
+function petalFrame(P,t,w,o,side){const c=petalPt(P,t,w,o),t0=Math.max(t-.015,0),t1=Math.min(t+.015,1);
+  const dW=norm(sub(petalPt(P,t,Math.min(w+.04,1),o).p,petalPt(P,t,Math.max(w-.04,-1),o).p)),dT=norm(sub(petalPt(P,t1,w,o).p,petalPt(P,t0,w,o).p));
+  let n=norm(cross(dW,dT));const ref=[Math.cos(c.tilt)*Math.cos(P.alpha),-Math.sin(c.tilt),Math.cos(c.tilt)*Math.sin(P.alpha)];
+  if(dot(n,ref)<0)n=neg(n);if(side<0)n=neg(n);
+  return{p:[c.p[0]+n[0]*.012,c.p[1]+n[1]*.012,c.p[2]+n[2]*.012],t:ortho(neg(dW),n),n}}
+
+function leafDef(u,az,L,Wl,lift){const P0=stemPt(u),d=[Math.cos(az),0,Math.sin(az)];
+  const P1=[P0[0]+d[0]*L*.45,P0[1]+lift,P0[2]+d[2]*L*.45],P2=[P0[0]+d[0]*L,P0[1]+lift*.35-.15,P0[2]+d[2]*L];return{P0,P1,P2,Wl}}
+function leafPt(Lf,s,w){const q=1-s,B=[0,1,2].map(c=>q*q*Lf.P0[c]+2*q*s*Lf.P1[c]+s*s*Lf.P2[c]);
+  const D=norm([0,1,2].map(c=>2*q*(Lf.P1[c]-Lf.P0[c])+2*s*(Lf.P2[c]-Lf.P1[c]))),lat=norm(cross(D,[0,1,0])),hw=Lf.Wl*Math.pow(Math.sin(Math.PI*Math.pow(s,.75)),.8)*(1-.25*s);
+  return{p:[B[0]+lat[0]*w*hw,B[1]+Math.abs(w)*hw*.4,B[2]+lat[2]*w*hw],D,hw}}
+function leafFrame(Lf,s,w,side){const c=leafPt(Lf,s,w),dW=norm(sub(leafPt(Lf,s,Math.min(w+.05,1)).p,leafPt(Lf,s,Math.max(w-.05,-1)).p));
+  let n=norm(cross(dW,c.D));if(n[1]<0)n=neg(n);if(side<0)n=neg(n);return{p:[c.p[0]+n[0]*.008,c.p[1]+n[1]*.008,c.p[2]+n[2]*.008],t:ortho(c.D,n),n}}
+
+function generate(info){
+  const N=CONFIG.TOTAL+CONFIG.FLOATERS,F=(n)=>new Float32Array(N*n);
+  const D={pA:F(3),pB:F(3),tA:F(3),tB:F(3),nA:F(3),nB:F(3),col:F(3),uv:F(4),dat:F(4),misc:F(3)};let i=0;
+  const fi=LANGS.findIndex(l=>l[0]===CONFIG.FEATURED),pickLang=()=>fi>=0&&rnd()<CONFIG.FEATURED_SHARE?fi:Math.floor(rnd()*LANGS.length);
+  const put=(a,b,col,h,rot,birth,part,delay)=>{const L=info[pickLang()];
+    D.pA.set(a.p,i*3);D.pB.set(b.p,i*3);D.tA.set(a.t,i*3);D.tB.set(b.t,i*3);D.nA.set(a.n,i*3);D.nB.set(b.n,i*3);
+    D.col.set(col.map(v=>v*(.88+rnd()*.24)),i*3);D.uv.set([L.u0,L.v0,L.du,L.dv],i*4);D.dat.set([h,L.aspect,rot,birth],i*4);D.misc.set([part,delay,rnd()],i*3);i++};
+  const rot=()=>rnd()<.15?(rnd()<.5?1.5708:-1.5708):(rnd()-.5)*.5;
+  const nStem=2500,nLeaf=2300,nSt=300,nBloom=CONFIG.TOTAL-nStem-2*nLeaf-nSt;
+  for(let k=0;k<nStem;k++){const u=rnd(),P=stemPt(u),T=stemTan(u),N0=norm(cross(T,[0,0,1])),B0=cross(T,N0),ph=rnd()*6.283,
+    n=[0,1,2].map(c=>Math.cos(ph)*N0[c]+Math.sin(ph)*B0[c]),r=.058-.02*u,p=[0,1,2].map(c=>P[c]+n[c]*r),a={p,t:norm(cross(T,n)),n};
+    put(a,a,[.2,1,.55],.012+rnd()*.006,rot(),u*4+rnd()*.5,0,0)}
+  [[.26,2.6,1.7,.26,.55,0],[.5,5.4,1.35,.22,.45,0]].forEach(([u,az,L,W,lift])=>{const Lf=leafDef(u,az,L,W,lift);
+    for(let k=0;k<nLeaf;k++){let s,w;do{s=.03+rnd()*.95;w=rnd()*2-1}while(rnd()*Lf.Wl>leafPt(Lf,s,0).hw);
+      const side=rnd()<.5?1:-1,a=leafFrame(Lf,s,w,side);put(a,a,[.3,.95,.6],.014+rnd()*.006,rot(),u*4+s*2.5+rnd()*.4,0,0)}});
+  const petals=[];for(let k=0;k<3;k++)petals.push(makePetal(k*2.0944,1.6,.1,.52,1.0,1.9,0));
+  for(let k=0;k<3;k++)petals.push(makePetal(1.0472+k*2.0944,1.45,.06,.46,.85,1.75,.25));
+  for(let k=0;k<nBloom;k++){const P=petals[k%6];let t,w;do{t=.02+rnd()*.965;w=rnd()*2-1}while(rnd()>hwf(t)/.95);
+    const side=rnd()<.55?1:-1,a=petalFrame(P,t,w,0,side),b=petalFrame(P,t,w,1,side);
+    const c1=[1,.78,.85],c2=[1,.3,.58],c3=[1,.58,.74],col=t<.45?mix3(c1,c2,t/.45):mix3(c2,c3,(t-.45)/.55);
+    put(a,b,side<0?mix3(col,[1,.85,.9],.25):col,.017+rnd()*.007,rot(),3+t*5+rnd()*.6,0,P.delay)}
+  for(let k=0;k<nSt;k++){const ph=rnd()*6.283,r=.07+rnd()*.05,n=[Math.cos(ph),0,Math.sin(ph)],a={p:[n[0]*r,STEM_TOP+.25+rnd()*.65,n[2]*r],t:norm(cross([0,1,0],n)),n};
+    put(a,a,[1,.85,.4],.01,rot(),8+rnd(),0,0)}
+  for(let k=0;k<CONFIG.FLOATERS;k++){const a={p:[(rnd()-.5)*10,rnd()*5.8,(rnd()-.7)*5],t:[1,0,0],n:[(rnd()-.5)*.09,rnd()*.05,0]};
+    put(a,a,rnd()<.6?[1,.45,.85]:[.45,1,.7],.06+rnd()*.07,0,rnd()*3,1,0)}
+  return D}
+
+function buildAtlas(){const CW=512,CH=64,W=2048,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d');
+  g.textBaseline='middle';g.fillStyle='#fff';const FF='"Noto Sans","Segoe UI","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Arabic","Noto Sans CJK JP","Arial Unicode MS",system-ui,sans-serif',info=[];
+  LANGS.forEach(([,txt],i)=>{const col=i%4,row=(i/4)|0;let sz=38;g.font='600 '+sz+'px '+FF;let w=g.measureText(txt).width;
+    if(w>CW-16){sz=Math.floor(sz*(CW-16)/w);g.font='600 '+sz+'px '+FF;w=g.measureText(txt).width}
+    g.fillText(txt,col*CW+6,row*CH+CH/2+1);const tw=w+12;info.push({u0:col*CW/W,v0:1-(row+1)*CH/W,du:tw/W,dv:CH/W,aspect:tw/CH})});
+  return{canvas:c,info}}
+
+const VS=`attribute vec3 aPosA,aPosB,aTanA,aTanB,aNorA,aNorB,aColor;attribute vec4 aUV,aData;attribute vec3 aMisc;
+uniform float uTime,uOpen,uFloat,uGain;varying vec2 vUv;varying vec3 vCol;varying float vA;
+void main(){float age=uTime-aData.w,g=clamp(age/.8,0.,1.),sc=1.-pow(1.-g,3.),o=smoothstep(aMisc.y,aMisc.y+.75,uOpen);
+ vec3 pos=mix(aPosA,aPosB,o),T=normalize(mix(aTanA,aTanB,o)),N=normalize(mix(aNorA,aNorB,o));T=normalize(T-N*dot(T,N));vec3 B=cross(N,T);
+ float c=cos(aData.z),s=sin(aData.z);vec3 X=T*c+B*s,Y=B*c-T*s;float h=aData.x,w=h*aData.y,fl=0.;
+ if(aMisc.x>.5){pos=aPosA+aNorA*uTime*1.2+vec3(0.,sin(uTime*.6+aData.w*7.)*.08,0.);
+  X=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);Y=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);N=normalize(cameraPosition-pos);fl=1.;}
+ vec3 world=pos+X*position.x*w*sc+Y*position.y*h*sc,V=normalize(cameraPosition-world);float ndv=abs(dot(N,V));
+ float diff=.5+.5*abs(dot(N,normalize(vec3(.4,.8,.5)))),rim=pow(1.-ndv,2.),flash=step(0.,age)*smoothstep(1.,0.,age),tw=pow(.5+.5*sin(uTime*1.3+aMisc.z*40.),12.);
+ vCol=aColor*(.55*diff+.35*rim+.12)+vec3(.6,.9,.7)*flash*.8+aColor*tw*.9;if(fl>.5)vCol=aColor*1.4;
+ vA=uGain*mix(1.,uFloat,fl)*smoothstep(0.,.05,age)*mix(.45,1.,ndv);
+ vUv=aUV.xy+(position.xy+.5)*aUV.zw;gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}`;
+const FS=`uniform sampler2D uAtlas;varying vec2 vUv;varying vec3 vCol;varying float vA;void main(){float a=texture2D(uAtlas,vUv).a;if(a<.02)discard;gl_FragColor=vec4(vCol,a*vA);}`;
+
+const root=document.getElementById('loveFlower'),$=id=>document.getElementById(id);
+let renderer,scene,camera,mat,births,T=0,running=false,raf=0,last=0,inited=false,uAz=0,uEl=0,uZ=1,autoAz=0,dragging=false;
+const KF=[{t:0,d:3.2,ty:.6,el:.02,az:.2},{t:5,d:6.8,ty:1.7,el:.1,az:.7},{t:11,d:7.2,ty:2.9,el:.2,az:1.5},{t:19,d:5.6,ty:3.1,el:.42,az:2.7}];
+const ease=k=>k*k*(3-2*k),clamp=(v,a,b)=>Math.min(Math.max(v,a),b);
+function camAt(t){if(t>=KF[3].t)return KF[3];for(let i=0;i<3;i++)if(t<KF[i+1].t){const k=ease((t-KF[i].t)/(KF[i+1].t-KF[i].t)),a=KF[i],b=KF[i+1],r={};for(const p of['d','ty','el','az'])r[p]=a[p]+(b[p]-a[p])*k;return r}return KF[0]}
+
+function init(){inited=true;const at=buildAtlas(),D=generate(at.info),N=CONFIG.TOTAL+CONFIG.FLOATERS;
+  births=Float32Array.from({length:CONFIG.TOTAL},(_,k)=>D.dat[k*4+3]).sort();
+  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0x050309);root.insertBefore(renderer.domElement,root.firstChild);
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(45,1,.05,60);
+  const tex=new THREE.CanvasTexture(at.canvas);tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,.5,0]),3));g.setIndex([0,1,2,0,2,3]);g.instanceCount=N;
+  const A=(n,a,s)=>g.setAttribute(n,new THREE.InstancedBufferAttribute(a,s));
+  A('aPosA',D.pA,3);A('aPosB',D.pB,3);A('aTanA',D.tA,3);A('aTanB',D.tB,3);A('aNorA',D.nA,3);A('aNorB',D.nB,3);A('aColor',D.col,3);A('aUV',D.uv,4);A('aData',D.dat,4);A('aMisc',D.misc,3);
+  mat=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,
+    uniforms:{uAtlas:{value:tex},uTime:{value:0},uOpen:{value:0},uFloat:{value:1},uGain:{value:.62}}});
+  const m=new THREE.Mesh(g,mat);m.frustumCulled=false;scene.add(m);
+  const rs=()=>{const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};rs();new ResizeObserver(rs).observe(root);
+  const ptr=new Map();let pd=0;
+  root.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,e);dragging=true;pd=0;root.style.cursor='grabbing'});
+  addEventListener('pointerup',e=>{ptr.delete(e.pointerId);if(!ptr.size){dragging=false;root.style.cursor='grab'}});
+  addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
+    if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pd)uZ=clamp(uZ*pd/d,.4,2);pd=d}
+    else{uAz-=(e.clientX-p.clientX)*.006;uEl=clamp(uEl+(e.clientY-p.clientY)*.004,-.5,.7)}ptr.set(e.pointerId,e)});
+  root.addEventListener('wheel',e=>{e.preventDefault();uZ=clamp(uZ*(1+e.deltaY*.001),.4,2)},{passive:false});
+}
+
+function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.05);last=now;T+=dt;
+  const u=mat.uniforms;u.uTime.value=T;u.uOpen.value=ease(clamp((T-9)/9,0,1));u.uFloat.value=1-clamp((T-9)/6,0,1);
+  const k=camAt(T);if(T>KF[3].t&&!dragging)autoAz+=dt*.12;
+  const az=k.az+uAz+autoAz,el=k.el+uEl,d=k.d*uZ;
+  camera.position.set(d*Math.sin(az)*Math.cos(el),k.ty+d*Math.sin(el),d*Math.cos(az)*Math.cos(el));camera.lookAt(0,k.ty,0);
+  renderer.render(scene,camera);
+  if(T>19.5)$('q').classList.add('on')}
+
+window.LoveTulip={start(){if(!inited)init();if(running)return;running=true;last=performance.now();raf=requestAnimationFrame(frame)},
+  stop(){running=false;cancelAnimationFrame(raf)},replay(){T=0;autoAz=0;if($('q'))$('q').classList.remove('on')}};
+})();
+</script>
+
+<!-- ============ ANA SİTE ============ -->
+<script>
+(function(){
+'use strict';
+
+const PASSWORD = "2406";
+const RELATION_START = new Date(2022, 2, 14, 0, 0, 0);
+const MUSIC_BG = 'music/background.mp3';
+const MUSIC_PHOTOS = 'music/photos.mp3';
+const MUSIC_FLOWER = 'music/flower.mp3';
+
+const CAROUSEL_PHOTOS = [
+  'photos/3.jpg','photos/4.jpg','photos/5.jpg',
+  'photos/6.jpg','photos/7.jpg','photos/8.jpg'
+];
+
+const WHEEL_MSGS = [
+  "Gülüşün, en sevdiğim manzaram.",
+  "Seninle sıradan günler bile güzelleşiyor.",
+  "Güzel gözlerine her baktığımda yeniden aşık oluyorum.",
+  "İyi ki benim miniğimsin.",
+  "Yanında zamanın nasıl geçtiğini anlamıyorum.",
+  "Sana sarılmak dünyanın en güzel yeri.",
+  "Sen benim en güzel tesadüfümsün.",
+  "Birlikte daha nice anılar biriktirelim.",
+  "Seni düşündüğümde yüzümde istemsizce bir gülümseme oluşuyor.",
+  "Benim en sevdiğim yer, senin yanın."
+];
+
+const TOUCH_MSGS = [
+  "İyi ki varsın.","Çok güzelsin.","Benim güzel gözlüm.",
+  "Seni çok seviyorum.","İyi ki benimlesin."
+];
+const TOUCH_SPECIAL = "Kaç kere dokunsan da cevabım değişmeyecek. Ben seni hep seveceğim.";
+
+const sections = document.querySelectorAll('.section');
+const TOTAL = sections.length;
+let current = 0;
+const timers = [];
+let passwordUnlocked = false;
+
+function go(idx){
+  if(idx < 0 || idx >= TOTAL) return;
+  if(idx >= 2 && !passwordUnlocked) idx = 1;
+  clearTimers();
+  if(current === 20 && window.LoveTulip) LoveTulip.stop();
+  sections[current].classList.remove('active');
+  current = idx;
+  sections[current].classList.add('active');
+  sections[current].scrollTop = 0;
+  updateNav();
+  onEnter(current);
+  switchMusic(current);
+}
+function clearTimers(){
+  while(timers.length) clearTimeout(timers.pop());
+  if(carouselAutoTimer){ clearTimeout(carouselAutoTimer); carouselAutoTimer = null; }
+}
+function t(fn, ms){ timers.push(setTimeout(fn, ms)); }
+
+function updateNav(){
+  document.getElementById('progressBar').style.width = ((current)/(TOTAL-1)*100)+'%';
+  document.getElementById('prevBtn').disabled = current === 0;
+  const locked = (current === 1 && !passwordUnlocked);
+  document.getElementById('nextBtn').disabled = current === TOTAL-1 || locked;
+}
+document.getElementById('prevBtn').onclick = () => go(current-1);
+document.getElementById('nextBtn').onclick = () => go(current+1);
+document.addEventListener('keydown', e => {
+  if(e.key === 'ArrowRight') go(current+1);
+  else if(e.key === 'ArrowLeft') go(current-1);
+});
+
+function revealLines(section){
+  const lines = section.querySelectorAll('.line');
+  lines.forEach((el, i) => {
+    el.style.animationDelay = (i * 0.18) + 's';
+  });
+}
+
+/* ============ MUSIC (3 track) ============ */
+let audioBG, audioPhotos, audioFlower, musicOn = true;
+function initMusic(){
+  audioBG = new Audio(MUSIC_BG); audioBG.loop = true; audioBG.volume = 0.55;
+  audioPhotos = new Audio(MUSIC_PHOTOS); audioPhotos.loop = true; audioPhotos.volume = 0.55;
+  audioFlower = new Audio(MUSIC_FLOWER); audioFlower.loop = true; audioFlower.volume = 0.55;
+  [audioBG,audioPhotos,audioFlower].forEach(a => a.addEventListener('error', ()=>{}));
+}
+function tryPlay(a){ if(!a) return; const p = a.play(); if(p && p.catch) p.catch(()=>{}); }
+function pauseAll(){ [audioBG,audioPhotos,audioFlower].forEach(a => { if(a) a.pause(); }); }
+
+function switchMusic(idx){
+  if(!musicOn) return;
+  pauseAll();
+  if(idx === 7){
+    tryPlay(audioPhotos);
+  } else if(idx === 20){
+    tryPlay(audioFlower);
+  } else {
+    tryPlay(audioBG);
+  }
+}
+
+document.getElementById('musicToggle').onclick = () => {
+  musicOn = !musicOn;
+  document.getElementById('musicToggle').classList.toggle('playing', musicOn);
+  if(musicOn) switchMusic(current);
+  else pauseAll();
+};
+document.getElementById('volumeSlider').oninput = e => {
+  const v = e.target.value / 100;
+  [audioBG,audioPhotos,audioFlower].forEach(a => { if(a) a.volume = v; });
+};
+document.addEventListener('click', () => {
+  if(!musicOn) return;
+  const cur = current === 7 ? audioPhotos : current === 20 ? audioFlower : audioBG;
+  if(cur && cur.paused) tryPlay(cur);
+});
+
+/* ============ SECTION ENTER ============ */
+function onEnter(idx){
+  const s = sections[idx];
+  revealLines(s);
+  if(idx === 2) buildFloatingHearts();
+  if(idx === 7) initCarousel();
+  if(idx === 13) startCounter();
+  if(idx === 14) drawSky();
+  if(idx === 19) runReasons();
+  if(idx === 20 && window.LoveTulip){
+    setTimeout(() => { if(window.LoveTulip) LoveTulip.start(); }, 120);
+  }
+  if(idx === 23) initFinal();
+}
+
+/* ============ BG ============ */
+const bgCanvas = document.getElementById('bgCanvas');
+const bgCtx = bgCanvas.getContext('2d');
+let bgStars = [], bgParticles = [], bgW, bgH;
+function resizeBg(){
+  bgW = bgCanvas.width = window.innerWidth;
+  bgH = bgCanvas.height = window.innerHeight;
+}
+function initBg(){
+  resizeBg();
+  bgStars = [];
+  const count = Math.floor((bgW * bgH) / 9000);
+  for(let i=0;i<count;i++){
+    bgStars.push({
+      x:Math.random()*bgW, y:Math.random()*bgH,
+      r:Math.random()*1.2 + 0.3,
+      a:Math.random()*0.6 + 0.2,
+      sp:Math.random()*0.02 + 0.005,
+      off:Math.random()*Math.PI*2
+    });
+  }
+  bgParticles = [];
+  for(let i=0;i<40;i++){
+    bgParticles.push({
+      x:Math.random()*bgW, y:Math.random()*bgH,
+      r:Math.random()*2 + 0.8,
+      vx:(Math.random()-0.5)*0.15,
+      vy:(Math.random()-0.5)*0.15 - 0.1,
+      a:Math.random()*0.4 + 0.2,
+      hue:Math.random()*20 + 340
+    });
+  }
+}
+function drawBg(t){
+  bgCtx.clearRect(0,0,bgW,bgH);
+  for(const s of bgStars){
+    const tw = 0.6 + Math.sin(t*0.001 + s.off) * 0.4;
+    bgCtx.beginPath();
+    bgCtx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    bgCtx.fillStyle = `rgba(255,230,180,${s.a * tw})`;
+    bgCtx.fill();
+  }
+  for(const p of bgParticles){
+    p.x += p.vx; p.y += p.vy;
+    if(p.x < -10) p.x = bgW + 10;
+    if(p.x > bgW + 10) p.x = -10;
+    if(p.y < -10) p.y = bgH + 10;
+    if(p.y > bgH + 10) p.y = -10;
+    bgCtx.beginPath();
+    bgCtx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    bgCtx.fillStyle = `hsla(${p.hue},70%,65%,${p.a})`;
+    bgCtx.shadowBlur = 12; bgCtx.shadowColor = `hsla(${p.hue},80%,60%,.6)`;
+    bgCtx.fill();
+    bgCtx.shadowBlur = 0;
+  }
+  requestAnimationFrame(drawBg);
+}
+
+/* ============ OPENING ============ */
+document.getElementById('startBtn').onclick = () => go(1);
+
+/* ============ PASSWORD ============ */
+const pwdInput = document.getElementById('passwordInput');
+const pwdBtn = document.getElementById('passwordBtn');
+const pwdErr = document.getElementById('passwordError');
+const lockIcon = document.getElementById('lockIcon');
+
+function checkPwd(){
+  if(pwdInput.value.trim() === PASSWORD){
+    passwordUnlocked = true;
+    lockIcon.textContent = '🔓';
+    lockIcon.classList.add('unlocked');
+    pwdErr.classList.remove('show');
+    for(let i=0;i<30;i++) spawnGoldParticle();
+    t(()=>{ updateNav(); go(2); }, 900);
+  } else {
+    pwdErr.textContent = "Biraz daha düşün miniğim. Bu tarih bizim için çok özel.";
+    pwdErr.classList.add('show');
+    pwdInput.parentElement.classList.remove('shake');
+    void pwdInput.offsetWidth;
+    pwdInput.parentElement.classList.add('shake');
+  }
+}
+pwdBtn.onclick = checkPwd;
+pwdInput.addEventListener('keydown', e => { if(e.key === 'Enter') checkPwd(); });
+pwdInput.addEventListener('input', () => {
+  pwdInput.value = pwdInput.value.replace(/\D/g,'').slice(0,4);
+});
+
+function spawnGoldParticle(){
+  const el = document.createElement('div');
+  el.style.position = 'fixed';
+  el.style.width = '6px'; el.style.height = '6px';
+  el.style.borderRadius = '50%';
+  el.style.background = 'radial-gradient(circle, #f6e2a1 0%, #d4af37 60%, transparent 100%)';
+  el.style.boxShadow = '0 0 14px rgba(212,175,55,.9)';
+  el.style.left = (window.innerWidth/2) + 'px';
+  el.style.top = (window.innerHeight/2) + 'px';
+  el.style.zIndex = '80';
+  el.style.pointerEvents = 'none';
+  document.body.appendChild(el);
+  const ang = Math.random() * Math.PI * 2;
+  const dist = 150 + Math.random() * 320;
+  const dx = Math.cos(ang) * dist;
+  const dy = Math.sin(ang) * dist;
+  el.animate([
+    {transform:'translate(-50%,-50%) scale(0.5)', opacity:1},
+    {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.3)`, opacity:0}
+  ], {duration: 1200 + Math.random()*400, easing:'cubic-bezier(.2,.8,.2,1)', fill:'forwards'})
+    .onfinish = () => el.remove();
+}
+
+/* ============ WELCOME ============ */
+document.getElementById('welcomeNext').onclick = () => go(3);
+function buildFloatingHearts(){
+  const wrap = document.getElementById('floatingHearts');
+  if(wrap.dataset.built) return;
+  wrap.dataset.built = '1';
+  const chars = ['❤','✦','✧','♡'];
+  for(let i=0;i<14;i++){
+    const s = document.createElement('span');
+    s.textContent = chars[Math.floor(Math.random()*chars.length)];
+    s.style.left = (Math.random()*100) + '%';
+    s.style.animationDuration = (9 + Math.random()*8) + 's';
+    s.style.animationDelay = (Math.random()*6) + 's';
+    s.style.fontSize = (10 + Math.random()*16) + 'px';
+    wrap.appendChild(s);
+  }
+}
+
+/* ============ ENVELOPE ============ */
+const env = document.getElementById('envelope');
+const envHint = document.getElementById('envelopeHint');
+const letterPaper = document.getElementById('letterPaper');
+let envelopeOpened = false;
+function openEnvelope(){
+  if(envelopeOpened) return;
+  envelopeOpened = true;
+  env.classList.add('open');
+  envHint.classList.add('hide');
+  t(()=>{ letterPaper.classList.add('show'); }, 700);
+}
+env.addEventListener('click', openEnvelope);
+env.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); } });
+
+/* ============ 3D CAROUSEL ============ */
+let carouselBuilt = false, carouselIdx = 0, carouselSlides = [], carouselDots = [];
+let carouselAutoTimer = null;
+const CAROUSEL_TOTAL = CAROUSEL_PHOTOS.length;
+const ANGLE_STEP = 360 / CAROUSEL_TOTAL;
+
+function initCarousel(){
+  const carouselEl = document.getElementById('carousel');
+  const dotsWrap = document.getElementById('carouselDots');
+  if(!carouselBuilt){
+    carouselBuilt = true;
+    CAROUSEL_PHOTOS.forEach((src, i) => {
+      const slide = document.createElement('div');
+      slide.className = 'carousel-slide';
+      const frame = document.createElement('div');
+      frame.className = 'carousel-frame';
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = 'Anımız';
+      img.onerror = function(){
+        frame.innerHTML = '<div class="photo-placeholder"><div class="ph-icon">📷</div><div>' + src + '</div><div style="opacity:.6;font-size:.9rem">Fotoğrafı buraya ekle</div></div>';
+      };
+      frame.appendChild(img);
+      slide.appendChild(frame);
+      carouselEl.appendChild(slide);
+      carouselSlides.push(slide);
+
+      const dot = document.createElement('button');
+      dot.setAttribute('aria-label', (i+1) + '. fotoğraf');
+      dot.onclick = () => goToSlide(i, true);
+      dotsWrap.appendChild(dot);
+      carouselDots.push(dot);
+    });
+    document.getElementById('carouselPrev').onclick = () => goToSlide((carouselIdx - 1 + CAROUSEL_TOTAL) % CAROUSEL_TOTAL, true);
+    document.getElementById('carouselNext').onclick = () => goToSlide((carouselIdx + 1) % CAROUSEL_TOTAL, true);
+    let sx = 0, sy = 0, tracking = false;
+    const wrap = document.querySelector('.carousel-wrap');
+    wrap.addEventListener('pointerdown', e => { tracking = true; sx = e.clientX; sy = e.clientY; });
+    wrap.addEventListener('pointerup', e => {
+      if(!tracking) return;
+      tracking = false;
+      const dx = e.clientX - sx;
+      const dy = e.clientY - sy;
+      if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)){
+        if(dx < 0) goToSlide((carouselIdx + 1) % CAROUSEL_TOTAL, true);
+        else goToSlide((carouselIdx - 1 + CAROUSEL_TOTAL) % CAROUSEL_TOTAL, true);
+      }
+    });
+    wrap.addEventListener('pointercancel', () => { tracking = false; });
+  }
+  carouselIdx = 0;
+  layoutCarousel();
+  scheduleCarouselAuto();
+}
+
+function layoutCarousel(){
+  const carouselEl = document.getElementById('carousel');
+  const isMobile = window.innerWidth < 720;
+  const radius = isMobile
+    ? Math.min(window.innerWidth * 0.40, 200)
+    : Math.min(window.innerWidth * 0.24, 340);
+  carouselSlides.forEach((slide, i) => {
+    const angle = i * ANGLE_STEP;
+    slide.style.transform = `translate(-50%, -50%) rotateY(${angle}deg) translateZ(${radius}px)`;
+    let dist = Math.abs(i - carouselIdx);
+    dist = Math.min(dist, CAROUSEL_TOTAL - dist);
+    slide.classList.remove('active','near','far');
+    if(dist === 0) slide.classList.add('active');
+    else if(dist === 1) slide.classList.add('near');
+    else slide.classList.add('far');
+  });
+  carouselEl.style.transform = `translateZ(-${radius}px) rotateY(${-carouselIdx * ANGLE_STEP}deg)`;
+  carouselDots.forEach((d, i) => d.classList.toggle('active', i === carouselIdx));
+}
+
+function goToSlide(idx, userAction){
+  carouselIdx = (idx + CAROUSEL_TOTAL) % CAROUSEL_TOTAL;
+  layoutCarousel();
+  if(userAction) scheduleCarouselAuto();
+}
+
+function scheduleCarouselAuto(){
+  if(carouselAutoTimer) clearTimeout(carouselAutoTimer);
+  carouselAutoTimer = setTimeout(() => {
+    if(current !== 7) return;
+    goToSlide((carouselIdx + 1) % CAROUSEL_TOTAL, false);
+    scheduleCarouselAuto();
+  }, 3600);
+}
+
+window.addEventListener('resize', () => {
+  if(current === 7 && carouselBuilt) layoutCarousel();
+});
+
+/* ============ COUNTER ============ */
+let counterInterval = null;
+function startCounter(){
+  if(counterInterval) clearInterval(counterInterval);
+  updateCounter();
+  counterInterval = setInterval(updateCounter, 1000);
+}
+function updateCounter(){
+  const now = new Date();
+  let diff = now - RELATION_START;
+  if(diff < 0) diff = 0;
+  const totalSec = Math.floor(diff/1000);
+  const sec = totalSec % 60;
+  const totalMin = Math.floor(totalSec/60);
+  const min = totalMin % 60;
+  const totalHr = Math.floor(totalMin/60);
+  const hr = totalHr % 24;
+  let years = now.getFullYear() - RELATION_START.getFullYear();
+  const anniv = new Date(RELATION_START);
+  anniv.setFullYear(now.getFullYear());
+  if(now < anniv) years--;
+  const lastAnniv = new Date(RELATION_START);
+  lastAnniv.setFullYear(RELATION_START.getFullYear() + years);
+  const dayDiff = Math.floor((now - lastAnniv)/86400000);
+  document.getElementById('cntYears').textContent = years;
+  document.getElementById('cntDays').textContent = dayDiff;
+  document.getElementById('cntHours').textContent = String(hr).padStart(2,'0');
+  document.getElementById('cntMinutes').textContent = String(min).padStart(2,'0');
+  document.getElementById('cntSeconds').textContent = String(sec).padStart(2,'0');
+}
+
+/* ============ SKY ============ */
+function drawSky(){
+  const c = document.getElementById('skyCanvas');
+  const ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = c.clientWidth, H = c.clientHeight;
+  if(!W || !H) return;
+  c.width = W * dpr; c.height = H * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<180;i++){
+    const x = Math.random()*W, y = Math.random()*H*0.85;
+    const r = Math.random()*1.3 + 0.3;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(255,240,200,${0.3 + Math.random()*0.6})`;
+    ctx.fill();
+  }
+  const leftX = W * 0.28, rightX = W * 0.72;
+  const baseY = H * 0.82;
+  const points = [];
+  for(let i=0;i<7;i++){
+    points.push({ x: W * (0.15 + Math.random()*0.7), y: H * (0.15 + Math.random()*0.5) });
+  }
+  ctx.strokeStyle = 'rgba(212,175,55,.5)';
+  ctx.lineWidth = 1;
+  for(let i=0;i<points.length-1;i++){
+    ctx.beginPath();
+    ctx.moveTo(points[i].x, points[i].y);
+    ctx.lineTo(points[i+1].x, points[i+1].y);
+    ctx.stroke();
+  }
+  const grad = ctx.createLinearGradient(leftX, baseY, rightX, baseY);
+  grad.addColorStop(0, 'rgba(212,175,55,.9)');
+  grad.addColorStop(0.5, 'rgba(255,220,140,1)');
+  grad.addColorStop(1, 'rgba(212,175,55,.9)');
+  ctx.beginPath();
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 2;
+  ctx.shadowBlur = 18;
+  ctx.shadowColor = 'rgba(212,175,55,.8)';
+  ctx.moveTo(leftX, baseY);
+  ctx.bezierCurveTo(leftX + (rightX-leftX)*0.25, H*0.35, leftX + (rightX-leftX)*0.75, H*0.35, rightX, baseY);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  function glow(x,y,color){
+    const g = ctx.createRadialGradient(x,y,0,x,y,70);
+    g.addColorStop(0, color);
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x,y,70,0,Math.PI*2);
+    ctx.fill();
+  }
+  glow(leftX, baseY, 'rgba(255,200,120,.5)');
+  glow(rightX, baseY, 'rgba(255,200,120,.5)');
+  for(let i=0;i<22;i++){
+    ctx.beginPath();
+    ctx.arc(leftX + (Math.random()-0.5)*70, baseY + (Math.random()-0.5)*24, 1.2, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,235,180,.9)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(rightX + (Math.random()-0.5)*70, baseY + (Math.random()-0.5)*24, 1.2, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,235,180,.9)';
+    ctx.fill();
+  }
+  ctx.font = '600 ' + Math.min(W*0.09, 54) + 'px "Cormorant Garamond", serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(242,220,155,.95)';
+  ctx.shadowBlur = 30;
+  ctx.shadowColor = 'rgba(212,175,55,.8)';
+  ctx.fillText('24.06.2025', W/2, H*0.28);
+  ctx.shadowBlur = 0;
+  ctx.font = 'italic ' + Math.min(W*0.04, 22) + 'px "Cormorant Garamond", serif';
+  ctx.fillStyle = 'rgba(242,220,155,.7)';
+  ctx.fillText('Adıyaman', leftX, baseY + 34);
+  ctx.fillText('Antalya', rightX, baseY + 34);
+}
+
+/* ============ REASONS ============ */
+function runReasons(){
+  const items = document.querySelectorAll('#reasonsList li');
+  items.forEach((li, i) => {
+    li.classList.remove('show');
+    t(() => li.classList.add('show'), i * 380);
+  });
+}
+
+/* ============ WHEEL ============ */
+let lastWheelIdx = -1;
+document.getElementById('wheelBtn').onclick = () => {
+  let idx;
+  do { idx = Math.floor(Math.random()*WHEEL_MSGS.length); }
+  while(idx === lastWheelIdx && WHEEL_MSGS.length > 1);
+  lastWheelIdx = idx;
+  const msg = document.getElementById('wheelMessage');
+  msg.classList.remove('show');
+  t(() => {
+    msg.textContent = WHEEL_MSGS[idx];
+    msg.classList.add('show');
+  }, 120);
+};
+
+/* ============ TOUCH HEART ============ */
+let touchCount = 0;
+const bigHeartBtn = document.getElementById('bigHeartBtn');
+const touchMsg = document.getElementById('touchMessage');
+bigHeartBtn.onclick = () => {
+  touchCount++;
+  bigHeartBtn.classList.remove('beat');
+  void bigHeartBtn.offsetWidth;
+  bigHeartBtn.classList.add('beat');
+  for(let i=0;i<5;i++) spawnHeartParticle();
+  touchMsg.classList.remove('show');
+  t(() => {
+    if(touchCount === 10) touchMsg.textContent = TOUCH_SPECIAL;
+    else touchMsg.textContent = TOUCH_MSGS[Math.floor(Math.random()*TOUCH_MSGS.length)];
+    touchMsg.classList.add('show');
+  }, 80);
+};
+function spawnHeartParticle(){
+  const rect = bigHeartBtn.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+  const el = document.createElement('div');
+  el.className = 'heart-particle';
+  el.textContent = '❤';
+  el.style.left = cx + 'px';
+  el.style.top = cy + 'px';
+  const ang = Math.random() * Math.PI * 2;
+  const dist = 80 + Math.random() * 140;
+  el.style.setProperty('--dx', (Math.cos(ang)*dist) + 'px');
+  el.style.setProperty('--dy', (Math.sin(ang)*dist - 40) + 'px');
+  document.body.appendChild(el);
+  setTimeout(()=> el.remove(), 1600);
+}
+
+/* ============ GIFT BOX ============ */
+const giftBox = document.getElementById('giftBox');
+let giftOpened = false;
+function openGift(){
+  if(giftOpened) return;
+  giftOpened = true;
+  giftBox.classList.add('open');
+  for(let i=0;i<25;i++) setTimeout(spawnGoldParticle, i*30);
+  t(() => {
+    const r = document.getElementById('giftReveal');
+    r.textContent = "Bunca sayfadır sana anlatmaya çalıştığım tek bir şey var...\n\nBen seninle daha nice hikâyeler yaşamak istiyorum.";
+    r.classList.add('show');
+  }, 1200);
+}
+giftBox.addEventListener('click', openGift);
+giftBox.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGift(); } });
+
+/* ============ FINAL ============ */
+let finalInited = false;
+function initFinal(){
+  if(finalInited) return;
+  finalInited = true;
+  const wrap = document.getElementById('finalPhotoWrap');
+  const img = document.getElementById('finalPhoto');
+  if(img.complete && img.naturalWidth > 0){
+    wrap.classList.add('loaded');
+  } else {
+    img.onload = () => wrap.classList.add('loaded');
+    img.onerror = () => wrap.classList.add('missing');
+    setTimeout(() => {
+      if(img.naturalWidth > 0) wrap.classList.add('loaded');
+      else if(img.complete) wrap.classList.add('missing');
+    }, 800);
+  }
+}
+document.getElementById('restartBtn').onclick = () => {
+  passwordUnlocked = false;
+  envelopeOpened = false; env.classList.remove('open');
+  envHint.classList.remove('hide');
+  letterPaper.classList.remove('show');
+  giftOpened = false; giftBox.classList.remove('open');
+  document.getElementById('giftReveal').classList.remove('show');
+  touchCount = 0; touchMsg.classList.remove('show');
+  lastWheelIdx = -1; document.getElementById('wheelMessage').classList.remove('show');
+  document.getElementById('passwordInput').value = '';
+  document.getElementById('passwordError').classList.remove('show');
+  lockIcon.textContent = '🔒'; lockIcon.classList.remove('unlocked');
+  finalInited = false;
+  if(window.LoveTulip){ LoveTulip.stop(); LoveTulip.replay(); }
+  if(carouselBuilt){ carouselIdx = 0; layoutCarousel(); }
+  go(0);
+};
+
+/* ============ PHOTO ERROR HANDLERS ============ */
+function attachPhotoErrorHandlers(){
+  document.querySelectorAll('.photo-single img').forEach(img => {
+    const handleError = () => {
+      const frame = img.parentElement;
+      const src = img.dataset.src || img.getAttribute('src');
+      frame.innerHTML = '<div class="photo-placeholder"><div class="ph-icon">📷</div><div>' + src + '</div><div style="opacity:.6;font-size:.9rem">Fotoğrafı buraya ekle</div></div>';
+    };
+    if(img.complete && img.naturalWidth === 0) handleError();
+    else img.addEventListener('error', handleError);
+  });
+}
+
+/* ============ INIT ============ */
+function init(){
+  initBg();
+  initMusic();
+  attachPhotoErrorHandlers();
+  requestAnimationFrame(drawBg);
+  updateNav();
+  revealLines(sections[0]);
+  // ↓↓↓ BUNU EKLE ↓↓↓
+  tryPlay(audioBG);   // sayfa açılınca müziği başlatmaya çalış
+  // ↑↑↑ BUNU EKLE ↑↑↑
+  window.addEventListener('resize', () => {
+    resizeBg();
+    if(current === 14) drawSky();
+  });
+}
+init();
+
+})();
+</script>
+</body>
+</html>
